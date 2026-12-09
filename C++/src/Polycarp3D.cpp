@@ -26,7 +26,6 @@
 #include "Vertical.h"
 #include "IntervalSet.h"
 #include "Interval.h"
-#include "Units.h"
 #include "Util.h"
 #include "format.h"
 
@@ -140,9 +139,8 @@ bool Polycarp3D::violation(const Vect3& so, const Poly3D& p, double buff, bool c
 bool Polycarp3D::entranceDetection(const Vect3& so, const Velocity& vo, const MovingPolygon3D& mp, double B, double T, double buff, double fac,  bool checkNice) {
   double sz = so.z - (mp.maxalt+mp.minalt)/2.0;
   double vz = vo.z - mp.vspeed;
-  // times cannot be too big!  limit to 100 days for now
-  double b = Util::max(0.0, Util::min(B, Units::from("day",100.0)));
-  double t = Util::max(0.0, Util::min(T, Units::from("day",100.0)));
+  double b = B;
+  double t = T;
   if (vz != 0.0) {
     double h = (mp.maxalt-mp.minalt)/2.0;
     double vb = Vertical::Theta_H(sz, vz, -1, h);
@@ -181,8 +179,8 @@ bool Polycarp3D::entranceDetection(const Vect3& so, const Velocity& vo, const Mo
 bool Polycarp3D::exitDetection(const Vect3& so, const Velocity& vo, const MovingPolygon3D& mp, double B, double T, double buff, double fac, bool checkNice) {
   double sz = so.z - (mp.maxalt+mp.minalt)/2.0;
   double vz = vo.z - mp.vspeed;
-  double b = Util::max(0.0, Util::min(B, Units::from("day",100.0)));
-  double t = Util::max(0.0, Util::min(T, Units::from("day",100.0)));
+  double b = B;
+  double t = T;
   if (vz != 0.0) {
     double h = (mp.maxalt-mp.minalt)/2.0;
     double vb = Vertical::Theta_H(sz, vz, -1, h);
@@ -221,8 +219,8 @@ bool Polycarp3D::exitDetection(const Vect3& so, const Velocity& vo, const Moving
 IntervalSet Polycarp3D::conflictTimes(const Vect3& so, const Velocity& vo, const MovingPolygon3D& mp, double B, double T, double buff, double fac, bool avoid, bool checkNice) {
   double sz = so.z - (mp.maxalt+mp.minalt)/2.0;
   double vz = vo.z - mp.vspeed;
-  double b = Util::max(0.0, Util::min(B, Units::from("day",100.0)));
-  double t = Util::max(0.0, Util::min(T, Units::from("day",100.0)));
+  double b = B;
+  double t = T;
   IntervalSet ret;
   if (vz != 0.0) {
     double h = (mp.maxalt-mp.minalt)/2.0;

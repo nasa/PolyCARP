@@ -82,11 +82,13 @@ bool CDPolycarp::violation(const Vect3& so, const Velocity& vo, const Poly3D& si
   return Polycarp3D::violation(so, si, buff, checkNice);
 }
 
+// note: T cannot be "near" MAXDOUBLE (or infinity)
 bool CDPolycarp::conflict(const Vect3& so, const Velocity& vo, const MovingPolygon3D& si, double B, double T) const {
   return Polycarp3D::entranceDetection(so, vo, si, B, T, buff, fac, checkNice);
 }
 
 
+// note: T cannot be "near" MAXDOUBLE (or infinity)
 bool CDPolycarp::conflictDetection(const Vect3& so, const Velocity& vo, const MovingPolygon3D& si, double B, double T) {
   tin.clear();
   tout.clear();

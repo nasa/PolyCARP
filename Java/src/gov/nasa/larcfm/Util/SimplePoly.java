@@ -362,6 +362,11 @@ public class SimplePoly {
 	 */
 	public Position averagePoint() {
 		if (!averagePointDefined) {
+			if (points.isEmpty()) {
+				aPos = Position.INVALID;
+				averagePointDefined = true;
+				return aPos;
+			}
 			aPos = avgPos(points, null).mkZ((top+bottom)/2);
 			averagePointDefined = true;
 		}	

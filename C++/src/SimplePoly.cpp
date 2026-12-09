@@ -355,6 +355,11 @@ Position SimplePoly::avgPos(const std::vector<Position>& points, const std::vect
 // note: this may fail over poles!
 Position SimplePoly::averagePoint() const {
 	if (!averagePointDefined) {
+		if (points.empty()) {
+			aPos = Position::INVALID();
+			averagePointDefined = true;
+			return aPos;
+		}
 		Position bbcent = getBoundingRectangle().centerPos();
 		double dx = bbcent.x();
 		double dy = bbcent.y();

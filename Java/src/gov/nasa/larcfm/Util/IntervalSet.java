@@ -14,7 +14,6 @@
 package gov.nasa.larcfm.Util;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Iterator;
 
 /**
@@ -102,7 +101,9 @@ public class IntervalSet implements Iterable<Interval> {
 		final int prime = 31;
 		int result = 1;
 		result = prime * result + length;
-		result = prime * result + Arrays.hashCode(r);
+		for (int i = 0; i < length; i++) {
+			result = prime * result + r[i].hashCode();
+		}
 		return result;
 	}
 
@@ -117,8 +118,10 @@ public class IntervalSet implements Iterable<Interval> {
 		IntervalSet other = (IntervalSet) obj;
 		if (length != other.length)
 			return false;
-		if (!Arrays.equals(r, other.r))
-			return false;
+		for (int i = 0; i < length; i++) {
+			if (!r[i].equals(other.r[i]))
+				return false;
+		}
 		return true;
 	}
 

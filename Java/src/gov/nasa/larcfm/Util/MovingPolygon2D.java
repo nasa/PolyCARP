@@ -72,7 +72,6 @@ public class MovingPolygon2D {
   }
 
   public Poly2D position(double t) {
-	  if (t <= 0.0) return new Poly2D(polystart);
 	  ArrayList<Vect2> vs = new ArrayList<Vect2>();
 	  for (int i = 0; i < polystart.size(); i++) {
 		  vs.add(polystart.get(i).AddScal(t, polyvel.get(i)));

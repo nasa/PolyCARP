@@ -48,8 +48,6 @@ public:
 	Interval(double lb, double ub);
 	/** Construct an empty interval */
 	Interval();
-	/** Construct a new Interval which is a copy of the given Interval. */
-	Interval(const Interval& i);
 
 	/** Returns true if the bounds of the intervals are equal, with the same
 	 * test as the Java equals(): a NaN bound is equal to a NaN bound, and 0.0

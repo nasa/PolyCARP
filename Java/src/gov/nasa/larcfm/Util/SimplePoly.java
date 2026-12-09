@@ -715,24 +715,35 @@ public class SimplePoly {
 		Position c = size() < 2 ? averagePoint() : centroid();
 		// the first loop makes the vertices Euclidean, so keep the original kind
 		boolean latLon = isLatLon();
+		// move a copy of the vertices: setVertex() refuses a vertex that is equal
+		// to another vertex, and a moved vertex can be equal to a vertex that is
+		// not yet moved
+		ArrayList<Position> moved = new ArrayList<Position>(points);
 		if (latLon) {
 			EuclideanProjection proj = Projection.createProjection(c.lla());
 			for (int i = 0; i < size(); i++) {
-				setVertex(i, new Position(proj.project(points.get(i))));
+				moved.set(i, new Position(proj.project(moved.get(i))));
 			}
 		}
 		// translate
 		for (int i = 0; i < size(); i++) {
-			Position p = points.get(i);
-			setVertex(i, p.mkX(p.x()+off.x()).mkY(p.y()+off.y()));
+			Position p = moved.get(i);
+			moved.set(i, p.mkX(p.x()+off.x()).mkY(p.y()+off.y()));
 		}
 		// shift back to latlon, if necessary
 		if (latLon) {
 			EuclideanProjection proj = Projection.createProjection(c.lla());
 			for (int i = 0; i < size(); i++) {
-				setVertex(i, new Position(proj.inverse(points.get(i).point())));
+				moved.set(i, new Position(proj.inverse(moved.get(i).point())));
 			}
 		}
+		for (int i = 0; i < size(); i++) {
+			points.set(i, moved.get(i).mkAlt(bottom));
+		}
+		clockwiseSum = 0;
+		centroidDefined = false;
+		boundingCircleDefined = false;
+		averagePointDefined = false;
 		setTop(top+off.z());
 		setBottom(bottom+off.z());
 	}

@@ -711,8 +711,11 @@ public class SimplePoly {
 	 * @param off offset
 	 */
 	public void translate(Vect3 off) {
-		Position c = centroid();
-		if (isLatLon()) {
+		// centroid() is INVALID for fewer than two vertices
+		Position c = size() < 2 ? averagePoint() : centroid();
+		// the first loop makes the vertices Euclidean, so keep the original kind
+		boolean latLon = isLatLon();
+		if (latLon) {
 			EuclideanProjection proj = Projection.createProjection(c.lla());
 			for (int i = 0; i < size(); i++) {
 				setVertex(i, new Position(proj.project(points.get(i))));
@@ -724,7 +727,7 @@ public class SimplePoly {
 			setVertex(i, p.mkX(p.x()+off.x()).mkY(p.y()+off.y()));
 		}
 		// shift back to latlon, if necessary
-		if (isLatLon()) {
+		if (latLon) {
 			EuclideanProjection proj = Projection.createProjection(c.lla());
 			for (int i = 0; i < size(); i++) {
 				setVertex(i, new Position(proj.inverse(points.get(i).point())));

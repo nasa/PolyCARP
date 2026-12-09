@@ -621,8 +621,11 @@ bool SimplePoly::contains2D(const Position& p) const {
  * @param off offset
  */
 void SimplePoly::translate(const Vect3& off) {
-	Position c = centroid();
-	if (isLatLon()) {
+	// centroid() is INVALID for fewer than two vertices
+	Position c = size() < 2 ? averagePoint() : centroid();
+	// the first loop makes the vertices Euclidean, so keep the original kind
+	bool latLon = isLatLon();
+	if (latLon) {
 		EuclideanProjection proj = Projection::createProjection(c.lla());
 		for (int i = 0; i < size(); i++) {
 			setVertex(i, Position(proj.project(points[i])));
@@ -634,7 +637,7 @@ void SimplePoly::translate(const Vect3& off) {
 		setVertex(i, p.mkX(p.x()+off.x).mkY(p.y()+off.y));
 	}
 	// shift back to latlon, if necessary
-	if (isLatLon()) {
+	if (latLon) {
 		EuclideanProjection proj = Projection::createProjection(c.lla());
 		for (int i = 0; i < size(); i++) {
 			setVertex(i, Position(proj.inverse(points[i].point())));

@@ -195,6 +195,10 @@ double SimplePoly::signedArea(double dx, double dy) const {
 
 void SimplePoly::calcCentroid() const {
 	centroidDefined = true;
+	if (size() < 2) {
+		cPos = Position::INVALID();
+		return;
+	}
 	Position bbcent = getBoundingRectangle().centerPos();
 	double dx = bbcent.x();
 	double dy = bbcent.y();

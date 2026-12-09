@@ -238,14 +238,14 @@ double Poly2D::signedArea() const {
 	double dy = (minY+maxY)/2.0;
 	double temp = 0;
 	int size = vertices.size();
-	if (vertices[0].x == vertices[size - 1].x && vertices[0].y == vertices[size - 1].y) {
+	if (vertices.at(0).x == vertices.at(size - 1).x && vertices.at(0).y == vertices.at(size - 1).y) {
 		size--;
 	}
 	for (int i = 1 ; i < size - 1 ; ++i) {
-		temp += (vertices[i].x-dx) * ((vertices[i + 1].y-dy) - (vertices[i - 1].y-dy));
+		temp += (vertices.at(i).x-dx) * ((vertices.at(i + 1).y-dy) - (vertices.at(i - 1).y-dy));
 	}
 	double area2 =
-			(vertices[0].x-dx) * ((vertices[1].y-dy) - (vertices[size - 1].y-dy)) + temp + (vertices[size - 1].x-dx) * ((vertices[0].y-dy) - (vertices[size - 2].y-dy));
+			(vertices.at(0).x-dx) * ((vertices.at(1).y-dy) - (vertices.at(size - 1).y-dy)) + temp + (vertices.at(size - 1).x-dx) * ((vertices.at(0).y-dy) - (vertices.at(size - 2).y-dy));
 
 	return area2 / 2;
 }
@@ -284,17 +284,17 @@ Vect2 Poly2D::centroid()	const {
 	double tempX = 0;
 	double tempY = 0;
 	int size = vertices.size();
-	if (vertices[0].x == vertices[size - 1].x && vertices[0].y == vertices[size - 1].y) {
+	if (vertices.at(0).x == vertices.at(size - 1).x && vertices.at(0).y == vertices.at(size - 1).y) {
 		size--;
 	}
 	for (int i = 0 ; i < size - 1 ; ++i) {
-		temp = (vertices[i].x-dx) * (vertices[i + 1].y-dy) - (vertices[i + 1].x-dx) * (vertices[i].y-dy);
-		tempX += (vertices[i].x - dx + vertices[i + 1].x - dx) * temp;
-		tempY += (vertices[i].y - dy + vertices[i + 1].y - dy) * temp;
+		temp = (vertices.at(i).x-dx) * (vertices.at(i + 1).y-dy) - (vertices.at(i + 1).x-dx) * (vertices.at(i).y-dy);
+		tempX += (vertices.at(i).x - dx + vertices.at(i + 1).x - dx) * temp;
+		tempY += (vertices.at(i).y - dy + vertices.at(i + 1).y - dy) * temp;
 	}
-	temp = (vertices[size - 1].x-dx) * (vertices[0].y-dy) - (vertices[0].x-dx) * (vertices[size - 1].y-dy);
-	tempX += (vertices[size - 1].x - dx + vertices[0].x - dx) * temp;
-	tempY += (vertices[size - 1].y - dy + vertices[0].y - dy) * temp;
+	temp = (vertices.at(size - 1).x-dx) * (vertices.at(0).y-dy) - (vertices.at(0).x-dx) * (vertices.at(size - 1).y-dy);
+	tempX += (vertices.at(size - 1).x - dx + vertices.at(0).x - dx) * temp;
+	tempY += (vertices.at(size - 1).y - dy + vertices.at(0).y - dy) * temp;
 	double area6 = 6 * signedArea();
 	tempX /= area6;
 	tempY /= area6;

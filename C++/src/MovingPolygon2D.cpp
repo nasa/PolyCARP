@@ -67,7 +67,7 @@ namespace larcfm {
   Poly2D MovingPolygon2D::position(double t) const {
 	  std::vector<Vect2> vs = std::vector<Vect2>();
 	  for (int i = 0; i < (int) polystart.size(); i++) {
-		  vs.push_back(polystart[i].AddScal(t, polyvel[i]));
+		  vs.push_back(polystart.at(i).AddScal(t, polyvel.at(i)));
 	  }
 	  return Poly2D(vs);
   }
@@ -76,9 +76,9 @@ namespace larcfm {
 	  if (polyvel.size() < 2) return true;
 	  if (knownStable) return true;
 	  if (knownUnstable) return false;
-	  Vect2 base = polyvel[0];
+	  Vect2 base = polyvel.at(0);
 	  for (int i = 1; i < (int) polyvel.size(); ++i) {
-		  if (!polyvel[i].almostEquals(base)) {
+		  if (!polyvel.at(i).almostEquals(base)) {
 			  knownUnstable = true;
 			  return false;
 		  }
@@ -112,13 +112,13 @@ namespace larcfm {
 	  std::string rtn = "vertices = [";
 	  //for (Vect2 s: polystart) {
 	  for (int i = 0; i < (int) polystart.size(); i++) {
-		  Vect2 s = polystart[i];
+		  Vect2 s = polystart.at(i);
 		  rtn = rtn + s.toString();
 	  }
 	  rtn = rtn +"]\n                     vels= ";
 	  //for (Vect2 v: polyvel) {
 	  for (int j = 0; j < (int) polyvel.size(); j++) {
-		  Vect2 v = polyvel[j];
+		  Vect2 v = polyvel.at(j);
 	       rtn = rtn + v.toString();
 	  }
 	  rtn = rtn + " tend = "+Fm2(tend);
@@ -129,8 +129,8 @@ namespace larcfm {
 		std::vector<Vect2> p;
 		std::vector<Vect2> v;
 		for (int i = size()-1; i >= 0; i--) {
-			p.push_back(polystart[i]);
-			v.push_back(polyvel[i]);
+			p.push_back(polystart.at(i));
+			v.push_back(polyvel.at(i));
 		}
 		return MovingPolygon2D(p,v,tend);
 	}

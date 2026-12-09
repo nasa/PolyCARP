@@ -46,7 +46,7 @@ std::vector<Interval> IntervalSet::toVector() const {
 	std::vector<Interval> v = std::vector<Interval>();
 	v.reserve(length);
 	for (int i = 0; i < length; i++) {
-		v.push_back(v[i]);
+		v.push_back(r[i]);
 	}
 	return v;
 }

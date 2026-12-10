@@ -40,8 +40,6 @@ public:
 
 //	Poly3D(const Vect3& v);
 
-	Poly3D(const Poly3D& p);
-
 	Poly2D poly2D() const;
 
 	void addVertex(const Vect2& v);

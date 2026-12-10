@@ -34,13 +34,6 @@ namespace larcfm {
 //		bottom = 0;
 //	}
 	
-	Poly3D::Poly3D(const Poly3D& p) {
-		//super(p.x,p.y,p.z);
-		p2d = Poly2D(p.p2d);
-		top = p.top;
-		bottom = p.bottom;
-	}
-
 	Poly2D Poly3D::poly2D() const {
 		return p2d;
 	}

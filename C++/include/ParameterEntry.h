@@ -24,7 +24,6 @@ public:
 	ParameterEntry();
 	virtual ~ParameterEntry();
 	ParameterEntry(const std::string& s, double d, const std::string& u, bool b, const std::string& msg, int p);
-	ParameterEntry(const ParameterEntry& entry);
 
 	// Make bool entry
 	static ParameterEntry makeBoolEntry(bool b);

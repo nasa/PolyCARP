@@ -35,15 +35,6 @@ ParameterEntry::ParameterEntry(const std::string& s, double d, const std::string
 	precision = p;
 }
 
-ParameterEntry::ParameterEntry(const ParameterEntry& entry) {
-	sval = entry.sval;
-	dval = entry.dval;
-	units = entry.units;
-	bval = entry.bval;
-	comment = entry.comment;
-	precision = entry.precision;
-}
-
 // Make boolean entry
 ParameterEntry ParameterEntry::makeBoolEntry(bool b) {
 	return ParameterEntry(b ? "true" : "false",0,

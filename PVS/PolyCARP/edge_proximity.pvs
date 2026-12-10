@@ -76,20 +76,43 @@ near_edge(segstart,segend,s:Vect2,BUFF:posreal): bool =
      THEN FALSE
    ELSE
      LET
-       ap = sqv(segend-segstart),
-       b = 2*((segstart-s)*(segend-segstart)),
-       c = sqv(segstart-s)
+       d = segend-segstart,
+       ap = sqv(d)
      IN
        sqv(segstart-s)<sq(BUFF) OR
        sqv(segend-s)<sq(BUFF) OR
-       (ap>0 AND quad_min_le_D_int(ap,b,c,0,1,sq(BUFF)))
+       % closest point to s of the line through the segment, at
+       % segstart+t*d. This point is on the segment only if 0<=t<=1.
+       (ap>0 AND
+        LET t = ((s-segstart)*d)/ap IN
+        0<=t AND t<=1 AND sqv(s-(segstart+t*d))<sq(BUFF))
    ENDIF
+
+% The closest point of the line p+u*d to s is at u=t:
+% the squared distance grows with sq(u-t).
+
+closest_param_sqv: LEMMA
+  FORALL (p,d,s:Vect2,t,u:real):
+    sqv(d)>0 AND t*sqv(d) = (s-p)*d IMPLIES
+    sqv(s-(p+u*d)) = sqv(s-(p+t*d)) + sqv(d)*sq(u-t)
 
 near_edge_def: LEMMA
   FORALL (segstart,segend,s:Vect2,BUFF:posreal):
   near_edge(segstart,segend,s,BUFF) IFF
   (EXISTS (w): on_segment_2D?(segstart,segend,w) AND
           sqv(w-s)<sq(BUFF))
+
+% A point that is closer than BUFF to a point of the segment is near
+% the edge. A point of the segment is near the edge.
+
+near_edge_param: LEMMA
+  FORALL (segstart,segend,s:Vect2,BUFF:posreal,x:real):
+    0<=x AND x<=1 AND sqv(segstart+x*(segend-segstart)-s)<sq(BUFF) IMPLIES
+    near_edge(segstart,segend,s,BUFF)
+
+near_edge_on_segment: LEMMA
+  FORALL (segstart,segend,s:Vect2,BUFF:posreal):
+    on_segment_2D?(segstart,segend,s) IMPLIES near_edge(segstart,segend,s,BUFF)
 
 % BUFFER is a small distance, basically
 % just to capture the special case where segstart and segend
@@ -122,6 +145,97 @@ rev_0_global_min: LEMMA
 
 BUFF: VAR posreal
 
+% Helper lemmas for segments_2D_close_def
+
+% The lines p+x*v and q+y*w meet when v and w are not parallel.
+
+lines_meet: LEMMA
+  FORALL (p,q,v,w:Vect2): det(v,w)/=0 IMPLIES
+    p+(det(w,p-q)/det(v,w))*v = q+(det(v,p-q)/det(v,w))*w
+
+% The squared distance of two segment points as a quadratic form
+% (the form of quad_min_unit_box)
+
+segments_quad_sqv: LEMMA
+  FORALL (s,v,w:Vect2,x,y:real): sqv(v)>0 AND sqv(w)>0 IMPLIES
+    quad(sqv(v),sqv(w),-2*(v*w),2*(s*v),-2*(s*w),sqv(s))(x,y) =
+    sqv(s+x*v-y*w)
+
+segments_quad_close: LEMMA
+  LET s=segstart1-segstart2,
+      vv=segend1-segstart1,
+      ww=segend2-segstart2
+  IN sqv(vv)>0 AND sqv(ww)>0 IMPLIES
+  ((EXISTS (p,q:Vect2): on_segment_2D?(segstart1,segend1,p) AND
+      on_segment_2D?(segstart2,segend2,q) AND sqv(q-p)<sq(BUFF))
+   IFF
+   quad_min_unit_box(sqv(vv),sqv(ww),-2*(vv*ww),2*(s*vv),-2*(s*ww),sqv(s),sq(BUFF)))
+
+% The determinant test holds iff the lines meet at interior points of
+% both segments.
+
+segments_det_test(segstart1,segend1,segstart2,segend2): bool =
+  LET v=segend1-segstart1,
+      w=segend2-segstart2,
+      o1=det(v,segstart2-segstart1),
+      o2=det(v,segend2-segstart1),
+      o3=det(w,segstart1-segstart2),
+      o4=det(w,segend1-segstart2)
+  IN ((o1<0 AND o2>0) OR (o1>0 AND o2<0)) AND
+     ((o3<0 AND o4>0) OR (o3>0 AND o4<0))
+
+segments_det_test_iff: LEMMA
+  LET v=segend1-segstart1,
+      w=segend2-segstart2,
+      dd=det(v,w)
+  IN segments_det_test(segstart1,segend1,segstart2,segend2) IFF
+     (dd/=0 AND
+      0<det(w,segstart1-segstart2)/dd AND det(w,segstart1-segstart2)/dd<1 AND
+      0<det(v,segstart1-segstart2)/dd AND det(v,segstart1-segstart2)/dd<1)
+
+segments_det_test_close: LEMMA
+  segments_det_test(segstart1,segend1,segstart2,segend2) IMPLIES
+  (EXISTS (p,q:Vect2): on_segment_2D?(segstart1,segend1,p) AND
+      on_segment_2D?(segstart2,segend2,q) AND sqv(q-p)<sq(BUFF))
+
+% The interior minimum test of quad_min_unit_box for the squared
+% distance of two segment points: the lines meet at parameters in [0,1].
+
+segments_quad_interior: LEMMA
+  FORALL (s,vv,ww:Vect2): sqv(vv)>0 AND sqv(ww)>0 IMPLIES
+  LET a=sqv(vv), b=sqv(ww), c=-2*(vv*ww), d=2*(s*vv), ee=-2*(s*ww),
+      rd=rev_disc(a,b,c), mx=2*b*d-c*ee, my=2*a*ee-c*d
+  IN rd<0 AND 0<=mx*rd AND mx*rd<=rd^2 AND 0<=my*rd AND my*rd<=rd^2 IMPLIES
+     det(vv,ww)/=0 AND
+     0<=det(ww,s)/det(vv,ww) AND det(ww,s)/det(vv,ww)<=1 AND
+     0<=det(vv,s)/det(vv,ww) AND det(vv,s)/det(vv,ww)<=1
+
+% If the lines meet at parameters in [0,1] and no endpoint is near the
+% other segment, then the parameters are in (0,1).
+
+segments_params_det_test: LEMMA
+  LET v=segend1-segstart1,
+      w=segend2-segstart2,
+      dd=det(v,w)
+  IN dd/=0 AND
+     0<=det(w,segstart1-segstart2)/dd AND det(w,segstart1-segstart2)/dd<=1 AND
+     0<=det(v,segstart1-segstart2)/dd AND det(v,segstart1-segstart2)/dd<=1 AND
+     NOT near_edge(segstart2,segend2,segstart1,BUFF) AND
+     NOT near_edge(segstart2,segend2,segend1,BUFF) AND
+     NOT near_edge(segstart1,segend1,segstart2,BUFF) AND
+     NOT near_edge(segstart1,segend1,segend2,BUFF)
+     IMPLIES segments_det_test(segstart1,segend1,segstart2,segend2)
+
+segments_close_det_test: LEMMA
+  sqv(segend1-segstart1)>0 AND sqv(segend2-segstart2)>0 AND
+  NOT near_edge(segstart2,segend2,segstart1,BUFF) AND
+  NOT near_edge(segstart2,segend2,segend1,BUFF) AND
+  NOT near_edge(segstart1,segend1,segstart2,BUFF) AND
+  NOT near_edge(segstart1,segend1,segend2,BUFF) AND
+  (EXISTS (p,q:Vect2): on_segment_2D?(segstart1,segend1,p) AND
+      on_segment_2D?(segstart2,segend2,q) AND sqv(q-p)<sq(BUFF))
+  IMPLIES segments_det_test(segstart1,segend1,segstart2,segend2)
+
 segments_2D_close(segstart1,segend1,segstart2,segend2,BUFF): bool =
       LET
         segStartXDiff    = segstart1`x - segstart2`x,
@@ -152,19 +266,21 @@ segments_2D_close(segstart1,segend1,segstart2,segend2,BUFF): bool =
       ELSIF near_edge(segstart2,segend2,segend1,BUFF) THEN TRUE
       ELSIF near_edge(segstart1,segend1,segstart2,BUFF) THEN TRUE
       ELSIF near_edge(segstart1,segend1,segend2,BUFF) THEN TRUE
-      ELSIF sqv(segend1-segstart1)=0 OR sqv(segend2-segstart2)=0 
-             THEN FALSE % almost equal in code
+      ELSIF sqv(segend1-segstart1)=0 OR sqv(segend2-segstart2)=0
+             THEN FALSE
       ELSE
-        LET s=segstart1-segstart2,
-	    v=segend1-segstart1,
+        % No endpoint is close to the other segment. Thus the segments
+        % are close if and only if they cross. They cross if and only if
+        % the endpoints of each segment are on opposite sides of the line
+        % through the other segment.
+        LET v=segend1-segstart1,
 	    w=segend2-segstart2,
-	    a=sqv(v),
-	    b=sqv(w),
-	    c=-2*(v*w),
-      	    d=2*(s*v),
-	    ee=-2*(s*w),
-	    f=sqv(s)
-        IN quad_min_unit_box(a,b,c,d,ee,f,sq(BUFF))
+	    o1=det(v,segstart2-segstart1),
+	    o2=det(v,segend2-segstart1),
+	    o3=det(w,segstart1-segstart2),
+	    o4=det(w,segend1-segstart2)
+        IN ((o1<0 AND o2>0) OR (o1>0 AND o2<0)) AND
+           ((o3<0 AND o4>0) OR (o3>0 AND o4<0))
       ENDIF
       
 

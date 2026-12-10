@@ -18,7 +18,6 @@ import gov.nasa.larcfm.Util.Interval;
 import gov.nasa.larcfm.Util.IntervalSet;
 import gov.nasa.larcfm.Util.MovingPolygon3D;
 import gov.nasa.larcfm.Util.Poly3D;
-import gov.nasa.larcfm.Util.Units;
 import gov.nasa.larcfm.Util.Util;
 import gov.nasa.larcfm.Util.Vect2;
 import gov.nasa.larcfm.Util.Vect3;
@@ -96,9 +95,8 @@ public class Polycarp3D {
 	public static boolean entranceDetection(Vect3 so, Velocity vo, MovingPolygon3D mp, double B, double T, double buff, double fac, boolean checkNice) {
 		double sz = so.z() - (mp.maxalt+mp.minalt)/2.0;
 		double vz = vo.z() - mp.vspeed;
-		// times cannot be too big!  limit to 100 days for now
-		double b = Util.max(0.0, Util.min(B, Units.from("day",100.0)));
-		double t = Util.max(0.0, Util.min(T, Units.from("day",100.0)));
+		double b = B;
+		double t = T;
 		if (vz != 0) {
 			double h = (mp.maxalt-mp.minalt)/2.0;
 			double vb = Vertical.Theta_H(sz, vz, -1, h);
@@ -138,9 +136,8 @@ public class Polycarp3D {
 	public static boolean exitDetection(Vect3 so, Velocity vo, MovingPolygon3D mp, double B, double T, double buff, double fac, boolean checkNice) {
 		double sz = so.z() - (mp.maxalt+mp.minalt)/2.0;
 		double vz = vo.z() - mp.vspeed;
-		// times cannot be too big!  limit to 100 days for now
-		double b = Util.max(0.0, Util.min(B, Units.from("day",100.0)));
-		double t = Util.max(0.0, Util.min(T, Units.from("day",100.0)));
+		double b = B;
+		double t = T;
 		if (vz != 0) {
 			double h = (mp.maxalt-mp.minalt)/2.0;
 			double vb = Vertical.Theta_H(sz, vz, -1, h);
@@ -192,9 +189,8 @@ public class Polycarp3D {
 	public static IntervalSet conflictTimes(Vect3 so, Velocity vo, MovingPolygon3D mp, double B, double T, double buff, double fac, boolean insideBad, boolean checkNice) {
 		double sz = so.z() - (mp.maxalt+mp.minalt)/2.0;
 		double vz = vo.z() - mp.vspeed;
-		// times cannot be too big!  limit to 100 days for now
-		double b = Util.max(0.0, Util.min(B, Units.from("day",100.0)));
-		double t = Util.max(0.0, Util.min(T, Units.from("day",100.0)));
+		double b = B;
+		double t = T;
 		IntervalSet ret = new IntervalSet();
 		if (vz != 0) {
 			double h = (mp.maxalt-mp.minalt)/2.0;

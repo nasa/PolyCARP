@@ -10,13 +10,8 @@
  */
 //import gov.nasa.larcfm.Util.Util;
 //import gov.nasa.larcfm.Util.Vect2;
-//import static gov.nasa.larcfm.ACCoRD.PolycarpDoubleQuadratic.ae;
-//import static gov.nasa.larcfm.ACCoRD.PolycarpDoubleQuadratic.quad_min_unit_box;
-//import static gov.nasa.larcfm.ACCoRD.PolycarpQuadMinmax.quad_min_le_D_int;
 
 #include "PolycarpEdgeProximity.h"
-#include "PolycarpDoubleQuadratic.h"
-#include "PolycarpQuadMinmax.h"
 #include "Util.h"
 #include "Vect2.h"
 
@@ -29,14 +24,20 @@ bool PolycarpEdgeProximity::near_edge(const Vect2& segstart, const Vect2& segend
   else if (fabs(s.y-segstart.y)>2*BUFF && fabs(s.y-segend.y)>2*BUFF && sign(s.y-segend.y)==sign(s.y-segstart.y)) {
       return false;
   }
-  double ap = (segend.Sub(segstart)).sqv();
-  double b = 2*((segstart.Sub(s)).dot(segend.Sub(segstart)));
-  double c = (segstart.Sub(s)).sqv();
   if (segstart.Sub(s).sqv()<Util::sq(BUFF) || (segend.Sub(s).sqv()<Util::sq(BUFF))) {
     return true;
   }
-  if (ap>0 && PolycarpQuadMinmax::quad_min_le_D_int(ap,b,c,0,1,Util::sq(BUFF))){
-    return true;
+  // Compute the closest point to s of the line through the segment, and its distance to s.
+  // This point is on the segment only if 0<=t<=1. Do not use the expanded quadratic form of
+  // the distance. For a long segment (for example 1e7 m with BUFF = 0.1 m), its rounding
+  // error can be larger than BUFF squared.
+  Vect2 d = segend.Sub(segstart);
+  double ap = d.sqv();
+  if (ap>0) {
+    double t = (s.Sub(segstart)).dot(d)/ap;
+    if (0<=t && t<=1 && (s.Sub(segstart.AddScal(t,d))).sqv()<Util::sq(BUFF)) {
+      return true;
+    }
   }
   return false;
 }
@@ -63,17 +64,19 @@ bool PolycarpEdgeProximity::segments_2D_close(const Vect2& segstart1, const Vect
   else if (near_edge(segstart2,segend2,segend1,BUFF)) return true;
   else if (near_edge(segstart1,segend1,segstart2,BUFF)) return true;
   else if (near_edge(segstart1,segend1,segend2,BUFF)) return true;
-  else if (PolycarpDoubleQuadratic::ae((segend1.Sub(segstart1)).sqv(),0) || PolycarpDoubleQuadratic::ae((segend2.Sub(segstart2)).sqv(),0)) return false;
-  Vect2 s=segstart1.Sub(segstart2);
+  else if ((segend1.Sub(segstart1)).sqv()==0 || (segend2.Sub(segstart2)).sqv()==0) return false;
+  // No endpoint is within BUFF of the other segment. Thus the segments are close if and only
+  // if they cross. They cross if and only if the endpoints of each segment are on opposite
+  // sides of the line through the other segment. This test replaces quad_min_unit_box. For a
+  // long segment (for example 1e7 m with BUFF = 0.1 m), the rounding error of its quadratic
+  // form can be larger than BUFF squared.
   Vect2 v=segend1.Sub(segstart1);
   Vect2 w=segend2.Sub(segstart2);
-  double a=v.sqv();
-  double b=w.sqv();
-  double c=-2*(v.dot(w));
-  double d=2*(s.dot(v));
-  double ee=-2*(s.dot(w));
-  double f=s.sqv();
-  return PolycarpDoubleQuadratic::quad_min_unit_box(a,b,c,d,ee,f,Util::sq(BUFF));
+  double o1=v.det(segstart2.Sub(segstart1));
+  double o2=v.det(segend2.Sub(segstart1));
+  double o3=w.det(segstart1.Sub(segstart2));
+  double o4=w.det(segend1.Sub(segstart2));
+  return ((o1<0 && o2>0) || (o1>0 && o2<0)) && ((o3<0 && o4>0) || (o3>0 && o4<0));
 }
 
 Vect2 PolycarpEdgeProximity::closest_point(const Vect2& segstart, const Vect2& segend, const Vect2& s, double BUFFER) {

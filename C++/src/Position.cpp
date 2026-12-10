@@ -64,10 +64,6 @@ Position::Position(const Vect3& v) : ll(LatLonAlt::mk(v.y, v.x, v.z)) , s3(v.x, 
 	latlon = false;
 }
 
-Position::Position(const Position& p) : ll(LatLonAlt::mk(p.lat(), p.lon(), p.alt())) , s3(p.x(), p.y(), p.z()) {
-	latlon = p.latlon;
-}
-
 
 Position Position::makeLatLonAlt(double lat, double lon, double alt) {
 	return Position(LatLonAlt::make(lat,lon,alt));

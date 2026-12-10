@@ -58,8 +58,6 @@ public:
    * */
 	Position(const Vect3& v);
 
-	Position(const Position& p);
-
   /**
    * Creates a new lat/lon position with coordinates (<code>lat</code>,<code>lon</code>,<code>alt</code>).
    * 

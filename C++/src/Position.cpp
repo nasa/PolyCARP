@@ -78,7 +78,7 @@ Position Position::makeLatLonAlt(double lat, std::string lat_unit, double lon, s
 }
 
 Position Position::makeXYZ(double x, double y, double z) {
-	return Position(Units::from("nm", x), Units::from("nm", y), Units::from("ft",z));
+	return Position(Units::from("NM", x), Units::from("NM", y), Units::from("ft",z));
 }
 
 
@@ -182,11 +182,11 @@ double Position::altitude() const {
 }
 
 double Position::xCoordinate() const {
-	return Units::to("nm", s3.x);
+	return Units::to("NM", s3.x);
 }
 
 double Position::yCoordinate() const {
-	return Units::to("nm", s3.y);
+	return Units::to("NM", s3.y);
 }
 
 double Position::zCoordinate() const {

@@ -77,6 +77,7 @@ SimplePoly::SimplePoly(double b, double t, const std::string& units) {
 	maxRad = -1.0;
 	bRad = -1.0;
 	cPos = Position::ZERO_LL();
+	clockwiseSum = 0;
 }
 
 
@@ -92,6 +93,7 @@ SimplePoly::SimplePoly(const SimplePoly& p) {
 	aPos = p.aPos;
 	maxRad = p.maxRad;
 	bRad = p.bRad;
+	clockwiseSum = 0;
 
 	for(int i = 0; i < p.size(); i++) {
 		addVertex(p.getVertex(i));

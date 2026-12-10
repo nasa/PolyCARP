@@ -54,19 +54,6 @@ Poly2D::Poly2D(const std::vector<Vect2>& verts) {
 //	}
 }
 
-Poly2D::Poly2D(const Poly2D& polygon) {
-	vertices.resize(polygon.size());   //vertices[polygon.size()];
-	for (int i = 0 ; i < (int) polygon.size() ; i++) {
-		vertices[i] = Vect2(polygon.vertices[i].x,polygon.vertices[i].y);
-	}
-//	boundingRect = BoundingRectangle(polygon.boundingRect);
-//	boundingRectangleDefined = polygon.boundingRectangleDefined;
-	maxX = polygon.maxX;
-	maxY = polygon.maxY;
-	minX = polygon.minX;
-	minY = polygon.minY;
-}
-
 //	Poly2D Poly2D::copy(const Poly2D& polygon) {
 //		Poly2D apoly = Poly2D();
 //		apoly.vertices.resize(polygon.size());   //vertices[polygon.size()];

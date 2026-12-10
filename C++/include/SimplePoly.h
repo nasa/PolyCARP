@@ -102,6 +102,12 @@ class SimplePoly {
 	 */
 	SimplePoly(const SimplePoly& p);
 
+	/**
+	 * Copy all the fields of p, the cached values included.
+	 * This is the same copy as the implicit copy assignment operator.
+	 */
+	SimplePoly& operator=(const SimplePoly& p);
+
 
 	bool equals(const SimplePoly& p) const;
 

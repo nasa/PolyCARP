@@ -100,6 +100,23 @@ SimplePoly::SimplePoly(const SimplePoly& p) {
 	}
 }
 
+SimplePoly& SimplePoly::operator=(const SimplePoly& p) {
+	points = p.points;
+	bottomTopSet = p.bottomTopSet;
+	top = p.top;
+	bottom = p.bottom;
+	boundingCircleDefined = p.boundingCircleDefined;
+	centroidDefined = p.centroidDefined;
+	averagePointDefined = p.averagePointDefined;
+	cPos = p.cPos;
+	bPos = p.bPos;
+	aPos = p.aPos;
+	maxRad = p.maxRad;
+	bRad = p.bRad;
+	clockwiseSum = p.clockwiseSum;
+	return *this;
+}
+
 bool SimplePoly::equals(const SimplePoly& p) const {
 	bool ret = bottom == p.bottom && top == p.top;
 	if (size() != p.size()) return false;

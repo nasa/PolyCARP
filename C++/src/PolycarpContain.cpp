@@ -50,11 +50,11 @@ namespace larcfm {
 	int PolycarpContain::winding_number(const std::vector<Vect2>& p,const Vect2& s) {
 		//#print("calling winding_number with p = "+str(p))
 		int total = 0;
-		int q = quadrant(p[0].Sub(s));
+		int q = quadrant(p.at(0).Sub(s));
 		for (int i = 0; i < (int) p.size(); i++) {
 			int k = q;
-			Vect2 thisv = p[i].Sub(s);
-			Vect2 nextv = i < (int) p.size()-1 ? p[i+1].Sub(s) : p[0].Sub(s);
+			Vect2 thisv = p.at(i).Sub(s);
+			Vect2 nextv = i < (int) p.size()-1 ? p.at(i+1).Sub(s) : p.at(0).Sub(s);
 			q = quadrant(nextv);
 			if (k==q) {
 				continue;

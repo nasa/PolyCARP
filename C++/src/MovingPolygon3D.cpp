@@ -43,14 +43,14 @@ MovingPolygon3D::MovingPolygon3D(const Poly3D& p, const Velocity& v, double end)
 }
 
 MovingPolygon3D::MovingPolygon3D(const Poly3D& p, const std::vector<Velocity>& vlist, double end) {
-	vspeed = vlist[0].vs();
+	vspeed = vlist.at(0).vs();
 	minalt = p.getBottom();
 	maxalt = p.getTop();
 	std::vector<Vect2> ps = std::vector<Vect2>();
 	std::vector<Vect2> vs = std::vector<Vect2>();
 	for (int i = 0; i < p.size(); i++) {
 		ps.push_back(p.getVertex(i));
-		vs.push_back(vlist[i].vect2());
+		vs.push_back(vlist.at(i).vect2());
 //fpln("MovingPolygon3D "+Fm0(i)+" "+ps[i].toString()+" "+vs[i].toString());
 	}
 	horizpoly = MovingPolygon2D(ps,vs,end);
@@ -63,13 +63,13 @@ Poly3D MovingPolygon3D::position(double t) const {
 }
 
 Velocity MovingPolygon3D::velocity(int i) const {
-   	return Velocity::make(horizpoly.polyvel[i]).mkVs(vspeed);
+   	return Velocity::make(horizpoly.polyvel.at(i)).mkVs(vspeed);
 }
 
 Velocity MovingPolygon3D::averageVelocity() const {
 	Vect2 v = Vect2::ZERO();
 	for (int i = 0; i < size(); i++) {
-		v = v.Add(horizpoly.polyvel[i]);
+		v = v.Add(horizpoly.polyvel.at(i));
 	}
 	return Velocity::make(Vect3(v.Scal(1.0/size()),vspeed));
 }

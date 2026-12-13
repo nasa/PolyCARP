@@ -43,8 +43,6 @@ public:
 	/** Are these two LatLonAlt objects unequal? */
 	bool operator != (const LatLonAlt& v) const;
 
-	LatLonAlt& operator= (const LatLonAlt& lla);
-
 	/** Are these two LatLonAlt objects equal? */
 	bool equals(const LatLonAlt& v) const;
 	bool almostEquals(const LatLonAlt& v) const;

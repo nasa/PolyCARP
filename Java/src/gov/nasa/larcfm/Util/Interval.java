@@ -107,7 +107,8 @@ public final class Interval {
 
   /** Return true if the interval is empty, or otherwise ill-formed. */
   public boolean isEmpty() {
-    return low > up;
+    // A NaN bound makes the interval ill-formed, thus empty.
+    return !(low <= up);
   }
 
   /** Is this interval a single value? */

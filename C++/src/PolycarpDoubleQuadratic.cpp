@@ -66,6 +66,12 @@ namespace larcfm {
 		}
 	}
 
+	// The result is exact only if a, b, c, d, ee, f and D are exact and the arithmetic is
+	// exact. In floating point, the rounding error grows with the size of the coefficients.
+	// If they are large compared with D, the error can be larger than D, and the result can
+	// be wrong. For example, the coefficients of the squared distance between two segments
+	// grow with the square of the segment length. For this reason, PolycarpEdgeProximity
+	// segments_2D_close does not call this function.
 	bool PolycarpDoubleQuadratic::quad_min_unit_box_init(double a,double b,double c,double d,double ee, double f,double D) {
 		if (PolycarpQuadMinmax::quad_min_le_D_int(a,c*1+d,PolycarpQuadMinmax::quadratic(b,ee,f,1),0,1,D)) return true;
 		if (PolycarpQuadMinmax::quad_min_le_D_int(a,d,f,0,1,D)) return true;
@@ -77,6 +83,12 @@ namespace larcfm {
 		return false;
 	}
 
+	// The result is exact only if a, b, c, d, ee, f and D are exact and the arithmetic is
+	// exact. In floating point, the rounding error grows with the size of the coefficients.
+	// If they are large compared with D, the error can be larger than D, and the result can
+	// be wrong. For example, the coefficients of the squared distance between two segments
+	// grow with the square of the segment length. For this reason, PolycarpEdgeProximity
+	// segments_2D_close does not call this function.
 	bool PolycarpDoubleQuadratic::quad_min_unit_box(double a,double b,double c,double d,double ee,double f,double D) {
 		if (PolycarpQuadMinmax::quad_min_le_D_int(a,c*1+d,PolycarpQuadMinmax::quadratic(b,ee,f,1),0,1,D)) return true;
 		if (PolycarpQuadMinmax::quad_min_le_D_int(a,d,f,0,1,D)) return true;

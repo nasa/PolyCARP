@@ -1301,7 +1301,7 @@ public final class GreatCircle {
 			if (i.isInvalid() || behind(i, so,vo) || behind(i, si,vi)) return new Pair<LatLonAlt,Double>(LatLonAlt.INVALID,-1.0); // collinear or (nearly) same position or cross in the past
 		}
 		double dt = distance(so,i)/vo.gs();
-		//f.pln(" ## GreatCircle.intersection: dt = "+dt+" vo.gs() = "+Units.str("kn",vo.gs())+" distance(so,i) = "+Units.str("nm",distance(so,i)));
+		//f.pln(" ## GreatCircle.intersection: dt = "+dt+" vo.gs() = "+Units.str("kn",vo.gs())+" distance(so,i) = "+Units.str("NM",distance(so,i)));
 		if (behind(i, so,vo)) dt = -dt;   // ??? RWB ???
 		return new Pair<LatLonAlt,Double>(i,dt);
 	}

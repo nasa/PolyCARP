@@ -4,7 +4,7 @@ SRC0   = $(wildcard src/*.cpp)
 SRCS   = $(SRC0:src/PolycarpExample.cpp=)
 OBJS   = $(SRCS:.cpp=.o)
 INCLUDEFLAGS = -Iinclude 
-CXXFLAGS = $(INCLUDEFLAGS) -Wall -O 
+CXXFLAGS = $(INCLUDEFLAGS) -Wall -O -ffp-contract=off 
 
 all: lib example
 

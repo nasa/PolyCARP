@@ -45,13 +45,6 @@ public:
 
 	Poly2D(const std::vector<Vect2>& verts);
 
-	/**
-	 * Constructor for creating a copy of a Polygon
-	 *
-	 * @param polygon The polygon to be copied
-	 */
-	Poly2D(const Poly2D& polygon);
-
 //	static Poly2D copy(const Poly2D& polygon);
 
 

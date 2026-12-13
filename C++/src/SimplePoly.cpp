@@ -77,6 +77,7 @@ SimplePoly::SimplePoly(double b, double t, const std::string& units) {
 	maxRad = -1.0;
 	bRad = -1.0;
 	cPos = Position::ZERO_LL();
+	clockwiseSum = 0;
 }
 
 
@@ -92,10 +93,28 @@ SimplePoly::SimplePoly(const SimplePoly& p) {
 	aPos = p.aPos;
 	maxRad = p.maxRad;
 	bRad = p.bRad;
+	clockwiseSum = 0;
 
 	for(int i = 0; i < p.size(); i++) {
 		addVertex(p.getVertex(i));
 	}
+}
+
+SimplePoly& SimplePoly::operator=(const SimplePoly& p) {
+	points = p.points;
+	bottomTopSet = p.bottomTopSet;
+	top = p.top;
+	bottom = p.bottom;
+	boundingCircleDefined = p.boundingCircleDefined;
+	centroidDefined = p.centroidDefined;
+	averagePointDefined = p.averagePointDefined;
+	cPos = p.cPos;
+	bPos = p.bPos;
+	aPos = p.aPos;
+	maxRad = p.maxRad;
+	bRad = p.bRad;
+	clockwiseSum = p.clockwiseSum;
+	return *this;
 }
 
 bool SimplePoly::equals(const SimplePoly& p) const {
@@ -195,6 +214,10 @@ double SimplePoly::signedArea(double dx, double dy) const {
 
 void SimplePoly::calcCentroid() const {
 	centroidDefined = true;
+	if (size() < 2) {
+		cPos = Position::INVALID();
+		return;
+	}
 	Position bbcent = getBoundingRectangle().centerPos();
 	double dx = bbcent.x();
 	double dy = bbcent.y();
@@ -351,6 +374,11 @@ Position SimplePoly::avgPos(const std::vector<Position>& points, const std::vect
 // note: this may fail over poles!
 Position SimplePoly::averagePoint() const {
 	if (!averagePointDefined) {
+		if (points.empty()) {
+			aPos = Position::INVALID();
+			averagePointDefined = true;
+			return aPos;
+		}
 		Position bbcent = getBoundingRectangle().centerPos();
 		double dx = bbcent.x();
 		double dy = bbcent.y();
@@ -612,25 +640,41 @@ bool SimplePoly::contains2D(const Position& p) const {
  * @param off offset
  */
 void SimplePoly::translate(const Vect3& off) {
-	Position c = centroid();
-	if (isLatLon()) {
+	// centroid() is INVALID for fewer than two vertices
+	Position c = size() < 2 ? averagePoint() : centroid();
+	// the first loop makes the vertices Euclidean, so keep the original kind
+	bool latLon = isLatLon();
+	// move a copy of the vertices: setVertex() refuses a vertex that is equal
+	// to another vertex, and a moved vertex can be equal to a vertex that is
+	// not yet moved
+	std::vector<Position> moved = points;
+	if (latLon) {
 		EuclideanProjection proj = Projection::createProjection(c.lla());
 		for (int i = 0; i < size(); i++) {
-			setVertex(i, Position(proj.project(points[i])));
+			moved[i] = Position(proj.project(moved[i]));
 		}
 	}
 	// translate
 	for (int i = 0; i < size(); i++) {
-		Position p = points[i];
-		setVertex(i, p.mkX(p.x()+off.x).mkY(p.y()+off.y));
+		Position p = moved[i];
+		moved[i] = p.mkX(p.x()+off.x).mkY(p.y()+off.y);
 	}
 	// shift back to latlon, if necessary
-	if (isLatLon()) {
+	if (latLon) {
 		EuclideanProjection proj = Projection::createProjection(c.lla());
 		for (int i = 0; i < size(); i++) {
-			setVertex(i, Position(proj.inverse(points[i].point())));
+			moved[i] = Position(proj.inverse(moved[i].point()));
 		}
 	}
+	for (int i = 0; i < size(); i++) {
+		points[i] = moved[i].mkAlt(bottom);
+	}
+	clockwiseSum = 0;
+	centroidDefined = false;
+	boundingCircleDefined = false;
+	averagePointDefined = false;
+	maxRad = -1.0;
+	bRad = -1.0;
 	setTop(top+off.z);
 	setBottom(bottom+off.z);
 }

@@ -83,7 +83,7 @@ SimpleMovingPoly::SimpleMovingPoly(const SimpleMovingPoly& p) {
 	vlist =  vector<Velocity>();
 	morphingPoly = true;
 	for(int i = 0; i < p.size(); i++) {
-		vlist.push_back(p.vlist[i]);
+		vlist.push_back(p.vlist.at(i));
 	}
 }
 
@@ -126,11 +126,11 @@ SimpleMovingPoly SimpleMovingPoly::make(const MovingPolygon3D& p3, const Euclide
 	if (!p3.isStable()) {
 		vector<Velocity> vs =  vector<Velocity>();
 		for(int i = 0; i < p3.size(); i++) {
-			vs.push_back(proj.inverseVelocity( Vect3(base.getVertex(i),0), Velocity::make( Vect3(p3.horizpoly.polyvel[i],p3.vspeed)), true));
+			vs.push_back(proj.inverseVelocity( Vect3(base.getVertex(i),0), Velocity::make( Vect3(p3.horizpoly.polyvel.at(i),p3.vspeed)), true));
 		}
 		return  SimpleMovingPoly(SimplePoly::make(base,proj), vs);
 	} else {
-		return  SimpleMovingPoly(SimplePoly::make(base,proj), proj.inverseVelocity(base.averagePoint(), Velocity::make( Vect3(p3.horizpoly.polyvel[0],p3.vspeed)), true));
+		return  SimpleMovingPoly(SimplePoly::make(base,proj), proj.inverseVelocity(base.averagePoint(), Velocity::make( Vect3(p3.horizpoly.polyvel.at(0),p3.vspeed)), true));
 	}
 }
 
@@ -141,7 +141,7 @@ SimpleMovingPoly SimpleMovingPoly::make(const MovingPolygon3D& p3) {
 	SimpleMovingPoly sp;
 	sp.poly = SimplePoly::make(p3.position(0));
 	for(int i = 0; i < p3.size(); i++) {
-		Velocity v = Velocity::make( Vect3(p3.horizpoly.polyvel[i],p3.vspeed));
+		Velocity v = Velocity::make( Vect3(p3.horizpoly.polyvel.at(i),p3.vspeed));
 		sp.vlist.push_back(v);
 	}
 	return sp;
@@ -164,14 +164,14 @@ SimplePoly SimpleMovingPoly::position(double dt) const {
 		for (int j = 0; j < sz; j++) {
 			Position n1 = poly.getVertex(j);
 			Position n1t = poly.getTopPoint(j);
-			Position p = n1.linear(vlist[j],dt);
-			Position pt = n1t.linear(vlist[j],dt);
+			Position p = n1.linear(vlist.at(j),dt);
+			Position pt = n1t.linear(vlist.at(j),dt);
 			Poly.addVertex(p);
 			Poly.setBottom(p.z());
 			Poly.setTop(pt.z());
 		}
 	} else {
-		Velocity v = vlist[0];
+		Velocity v = vlist.at(0);
 		for (int j = 0; j < sz; j++) {
 			Position n1 = poly.getVertex(j);
 			Position n1t = poly.getTopPoint(j);
@@ -192,11 +192,11 @@ Velocity SimpleMovingPoly::averageVelocity() const {
 	if (morphingPoly) {
 		Velocity v = Velocity::ZEROV();
 		for (int i = 0; i < (int) vlist.size(); i++) {
-			v = v.Add(vlist[i]);
+			v = v.Add(vlist.at(i));
 		}
 		return Velocity::make(v.Scal(1.0/vlist.size()));
 	} else {
-		return vlist[0];
+		return vlist.at(0);
 	}
 }
 
@@ -207,14 +207,14 @@ SimpleMovingPoly SimpleMovingPoly::linear(double dt) const {
 		for (int j = 0; j < sz; j++) {
 			Position n1 = poly.getVertex(j);
 			Position n1t = poly.getTopPoint(j);
-			Position p = n1.linear(vlist[j],dt);
-			Position pt = n1t.linear(vlist[j],dt);
+			Position p = n1.linear(vlist.at(j),dt);
+			Position pt = n1t.linear(vlist.at(j),dt);
 			Poly.addVertex(p);
 			Poly.setBottom(p.z());
 			Poly.setTop(pt.z());
 		}
 	} else {
-		Velocity v = vlist[0];
+		Velocity v = vlist.at(0);
 		for (int j = 0; j < sz; j++) {
 			Position n1 = poly.getVertex(j);
 			Position n1t = poly.getTopPoint(j);
@@ -241,17 +241,17 @@ MovingPolygon3D SimpleMovingPoly::getMovingPolygon(double time, const EuclideanP
 		vector<Velocity> vs =  vector<Velocity>();
 		for (int i = 0; i < p3d.size(); i++) {
 			if (isLatLon()) {
-				vs.push_back(proj.projectVelocity(poly.getVertex(i), vlist[i]));
+				vs.push_back(proj.projectVelocity(poly.getVertex(i), vlist.at(i)));
 			} else {
-				vs.push_back(vlist[i]);
+				vs.push_back(vlist.at(i));
 			}
 		}
 		return  MovingPolygon3D(p3d,vs,1000000.0);
 	} else {
 		if (isLatLon()) {
-			return  MovingPolygon3D(p3d,proj.projectVelocity(poly.averagePoint(), vlist[0]),1000000.0);
+			return  MovingPolygon3D(p3d,proj.projectVelocity(poly.averagePoint(), vlist.at(0)),1000000.0);
 		} else {
-			return  MovingPolygon3D(p3d,vlist[0],1000000.0);
+			return  MovingPolygon3D(p3d,vlist.at(0),1000000.0);
 		}
 	}
 }
@@ -298,7 +298,7 @@ std::string SimpleMovingPoly::toString() const {
 
 std::vector<std::string> SimpleMovingPoly::toStringList(int vertex, bool trkgsvs, int precision) const {
 	std::vector<std::string> ret;
-    Velocity v = vlist[vertex];
+    Velocity v = vlist.at(vertex);
     std::vector<std::string> polystr = poly.toStringList(vertex,  precision);
     ret.insert(ret.end(), polystr.begin(), polystr.end());
     if (trkgsvs) {

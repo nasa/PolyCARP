@@ -32,7 +32,7 @@ namespace larcfm {
 std::vector<Vect2> PolycarpDetection::polygon_2D_at(const std::vector<Vect2>& p, const Vect2& pv, double t) {
   std::vector<Vect2> ans;
   for (int i = 0; i < (int) p.size(); i++) {
-    ans.push_back(p[i].AddScal(t, pv));
+    ans.push_back(p.at(i).AddScal(t, pv));
   }
   return ans;
 }
@@ -162,7 +162,7 @@ bool PolycarpDetection::Collision_Detector(double B, double T, const MovingPolyg
   }
   for (int i = 0; i < mp2.size(); i++) {
     int nexti = i< mp2.size()-1 ? i+1 : 0;
-    if (edge_detect(T2,s2,v,mp2.polystart[i],mp2.polystart[nexti], mp2.polyvel[i],mp2.polyvel[nexti],Fac)) {
+    if (edge_detect(T2,s2,v,mp2.polystart.at(i),mp2.polystart.at(nexti), mp2.polyvel.at(i),mp2.polyvel.at(nexti),Fac)) {
       return true;
     }
   }
@@ -192,7 +192,7 @@ bool PolycarpDetection::Static_Collision_Detector(double B, double T, const std:
     if (i == (int) p.size()-1) {
       nexti = 0;
     }
-    if (PolycarpEdgeProximity::segments_2D_close(p[i], p[nexti], s.AddScal(B, v.Sub(pv)), s.AddScal(T, v.Sub(pv)), BUFF)) {
+    if (PolycarpEdgeProximity::segments_2D_close(p.at(i), p.at(nexti), s.AddScal(B, v.Sub(pv)), s.AddScal(T, v.Sub(pv)), BUFF)) {
       return true;
     }
   }
@@ -254,8 +254,8 @@ std::vector<double> PolycarpDetection::collisionTimesInOut(double B, double T, c
   if (T2 > 0) {
     for (int i = 0; i < mp.size(); i++) {
       int nexti = i< mp.size()-1 ? i+1 : 0;
-      if (edge_detect(T2,s2,v,mp2.polystart[i],mp2.polystart[nexti], mp2.polyvel[i],mp2.polyvel[nexti],Fac)) {
-        std::vector<double> st = swap_times(B,T,s,v,mp.polystart[i],mp.polystart[nexti], mp.polyvel[i],mp.polyvel[nexti]);
+      if (edge_detect(T2,s2,v,mp2.polystart.at(i),mp2.polystart.at(nexti), mp2.polyvel.at(i),mp2.polyvel.at(nexti),Fac)) {
+        std::vector<double> st = swap_times(B,T,s,v,mp.polystart.at(i),mp.polystart.at(nexti), mp.polyvel.at(i),mp.polyvel.at(nexti));
         ret.insert(ret.end(), st.begin(), st.end() );
         //f.pln("collisionTimesInOut adding "+ret);
       }
@@ -282,13 +282,13 @@ bool PolycarpDetection::nice_moving_polygon_2D(double B, double T, const MovingP
   }
   int sz = mp2.size();
   for (int i = 0; i < sz; i++) {
-    Vect2 s = mp2.polystart[i];
-    Vect2 v = mp2.polyvel[i];
+    Vect2 s = mp2.polystart.at(i);
+    Vect2 v = mp2.polyvel.at(i);
     for (int e = 0; e < sz; e++) {
       if (e == i-1 || e == i) continue; // skip edges that share vertex i
       if (i == 0 && e == sz-1) continue; // wraparound case to skip an edge
       int nexte = (e == sz-1) ? 0 : e+1;
-      if (edge_detect(T,s,v,mp2.polystart[e],mp2.polystart[nexte], mp2.polyvel[e],mp2.polyvel[nexte],Fac)) {
+      if (edge_detect(T,s,v,mp2.polystart.at(e),mp2.polystart.at(nexte), mp2.polyvel.at(e),mp2.polyvel.at(nexte),Fac)) {
         return false;
       }
     }

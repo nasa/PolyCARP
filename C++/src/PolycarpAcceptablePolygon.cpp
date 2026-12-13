@@ -25,29 +25,29 @@ namespace larcfm {
 
 	bool PolycarpAcceptablePolygon::near_poly_edge(const std::vector<Vect2>& p,const Vect2& s,double BUFF,int i) {
 	    int next_ind = i < (int) p.size()-1 ? i+1 : 0;
-	    return PolycarpEdgeProximity::near_edge(p[i],p[next_ind],s,BUFF);
+	    return PolycarpEdgeProximity::near_edge(p.at(i),p.at(next_ind),s,BUFF);
 	}
 
 	PolycarpAcceptablePolygon::EdgeCross PolycarpAcceptablePolygon::upshot_crosses_edge(const std::vector<Vect2>& p,const Vect2& s,int i) {
 	    int next_ind = i < (int) p.size()-1 ? i+1 : 0;
-	    double tester = (p[next_ind].x-p[i].x)*(p[next_ind].x-p[i].x) * (p[i].y-s.y) + (s.x-p[i].x)*(p[next_ind].y-p[i].y)*(p[next_ind].x-p[i].x);
-	    if (p[i].x>s.x && p[next_ind].x>s.x) return PolycarpAcceptablePolygon::EdgeCross(false,false);
-	    else if (p[i].x<s.x && p[next_ind].x<s.x) return PolycarpAcceptablePolygon::EdgeCross(false,false);
-	    else if (PolycarpDoubleQuadratic::ae(p[i].x,p[next_ind].x) && (p[i].y>=s.y || p[next_ind].y>=s.y)) return PolycarpAcceptablePolygon::EdgeCross(true,true);
-	    else if (PolycarpDoubleQuadratic::ae(p[i].x,p[next_ind].x)) return PolycarpAcceptablePolygon::EdgeCross(false,false);
+	    double tester = (p.at(next_ind).x-p.at(i).x)*(p.at(next_ind).x-p.at(i).x) * (p.at(i).y-s.y) + (s.x-p.at(i).x)*(p.at(next_ind).y-p.at(i).y)*(p.at(next_ind).x-p.at(i).x);
+	    if (p.at(i).x>s.x && p.at(next_ind).x>s.x) return PolycarpAcceptablePolygon::EdgeCross(false,false);
+	    else if (p.at(i).x<s.x && p.at(next_ind).x<s.x) return PolycarpAcceptablePolygon::EdgeCross(false,false);
+	    else if (PolycarpDoubleQuadratic::ae(p.at(i).x,p.at(next_ind).x) && (p.at(i).y>=s.y || p.at(next_ind).y>=s.y)) return PolycarpAcceptablePolygon::EdgeCross(true,true);
+	    else if (PolycarpDoubleQuadratic::ae(p.at(i).x,p.at(next_ind).x)) return PolycarpAcceptablePolygon::EdgeCross(false,false);
 	    else if (tester>=0) return PolycarpAcceptablePolygon::EdgeCross(true,false);
 	    return PolycarpAcceptablePolygon::EdgeCross(false,false);
 	}
 
 	PolycarpAcceptablePolygon::CrossAns PolycarpAcceptablePolygon::compute_intercept(const std::vector<Vect2>& p,const Vect2& s,int i) {
 		 int next_ind = i < (int) p.size()-1 ? i+1 : 0;
-	    if ((p[i].x>s.x && p[next_ind].x>s.x) ||
-	       (p[i].x<s.x && p[next_ind].x<s.x) ||
-	       PolycarpDoubleQuadratic::ae(p[i].x,p[next_ind].x)) {
+	    if ((p.at(i).x>s.x && p.at(next_ind).x>s.x) ||
+	       (p.at(i).x<s.x && p.at(next_ind).x<s.x) ||
+	       PolycarpDoubleQuadratic::ae(p.at(i).x,p.at(next_ind).x)) {
 	        return PolycarpAcceptablePolygon::CrossAns(-1,1,1);
 	    }
-	    double newnum = (p[i].y-s.y)*(p[next_ind].x-p[i].x) + (s.x-p[i].x)*(p[next_ind].y-p[i].y);
-	    double newdenom = p[next_ind].x-p[i].x;
+	    double newnum = (p.at(i).y-s.y)*(p.at(next_ind).x-p.at(i).x) + (s.x-p.at(i).x)*(p.at(next_ind).y-p.at(i).y);
+	    double newdenom = p.at(next_ind).x-p.at(i).x;
 	    PolycarpAcceptablePolygon::CrossAns ans(-1,1,1);
 	    if (newnum*newdenom<0) {
 	    	ans = PolycarpAcceptablePolygon::CrossAns(-1,1,1);
@@ -91,10 +91,10 @@ namespace larcfm {
 	        for (int j = i; j < (int) p.size(); j++) {
 	            int mi = i < (int) p.size()-1 ? i+1 : 0;
 	            int mj = j < (int) p.size()-1 ? j+1 : 0;
-	            Vect2 pj = p[j];
-	            Vect2 pi = p[i];
-	            Vect2 pmi = p[mi];
-	            Vect2 pmj = p[mj];
+	            Vect2 pj = p.at(j);
+	            Vect2 pi = p.at(i);
+	            Vect2 pmi = p.at(mi);
+	            Vect2 pmj = p.at(mj);
 	            if (i==j) continue;
 	            if (pi.within_epsilon(pj,PolycarpDoubleQuadratic::AE)) return false;
 	            if (j==mi && (near_poly_edge(p,pmj,BUFF,i) || near_poly_edge(p,pi,BUFF,j))) return false;
@@ -112,18 +112,18 @@ namespace larcfm {
 	int PolycarpAcceptablePolygon::counterclockwise_corner_index(const std::vector<Vect2>& p,int eps) {
 	    int windex = 0;
 	    for (int i = 0; i < (int) p.size(); i++) {
-	        if (PolycarpDoubleQuadratic::ae(p[windex].x,p[i].x) && p[windex].y>=p[i].y) windex = i;
-	        if (PolycarpDoubleQuadratic::ae(p[windex].x,p[i].x)) continue;
-	        if (eps*p[windex].x>eps*p[i].x) windex = i;
+	        if (PolycarpDoubleQuadratic::ae(p.at(windex).x,p.at(i).x) && p.at(windex).y>=p.at(i).y) windex = i;
+	        if (PolycarpDoubleQuadratic::ae(p.at(windex).x,p.at(i).x)) continue;
+	        if (eps*p.at(windex).x>eps*p.at(i).x) windex = i;
 	    }
 	    return windex;
 	}
 
 	double PolycarpAcceptablePolygon::min_y_val(const std::vector<Vect2>& p) {
-	    double curr = p[0].y;
+	    double curr = p.at(0).y;
 	    for (int i = 0; i < (int) p.size(); i++) {
-	        if (p[i].y<=curr) {
-	            curr = p[i].y;
+	        if (p.at(i).y<=curr) {
+	            curr = p.at(i).y;
 	        }
 	    }
 	    return curr;
@@ -132,8 +132,8 @@ namespace larcfm {
 	Vect2 PolycarpAcceptablePolygon::test_point_below(const std::vector<Vect2>& p,double BUFF) {
 	    int minxindex = counterclockwise_corner_index(p,1);
 	    int maxxindex = counterclockwise_corner_index(p,-1);
-	    double minx = p[minxindex].x;
-	    double maxx = p[maxxindex].x;
+	    double minx = p.at(minxindex).x;
+	    double maxx = p.at(maxxindex).x;
 	    return Vect2((minx+maxx)/2,min_y_val(p)-std::abs(maxx-minx)-2*BUFF);
 	}
 
@@ -144,10 +144,10 @@ namespace larcfm {
 	    int rprev = r>0 ? r-1 : p.size()-1;
 	    int lnext_ind = l < (int) p.size()-1 ? l+1 : 0;
 	    int rnext_ind = r < (int) p.size()-1 ? r+1 : 0;
-	    Vect2 LPP = p[l].Sub(p[lprev]);
-	    Vect2 LPN = p[lnext_ind].Sub(p[l]);
-	    Vect2 RPP = p[r].Sub(p[rprev]);
-	    Vect2 RPN = p[rnext_ind].Sub(p[r]);
+	    Vect2 LPP = p.at(l).Sub(p.at(lprev));
+	    Vect2 LPN = p.at(lnext_ind).Sub(p.at(l));
+	    Vect2 RPP = p.at(r).Sub(p.at(rprev));
+	    Vect2 RPN = p.at(rnext_ind).Sub(p.at(r));
 	    bool Lcc = (LPP.det(LPN)>0);
 	    bool Rcc = (RPP.det(RPN)>0);
 	    return Lcc && Rcc;
@@ -157,7 +157,7 @@ namespace larcfm {
                   const Vect2& segstart, const Vect2& segend) {
         for (int i = 0; i < (int) p.size(); i++) {
           int mi = i < (int) p.size()-1 ? i+1 : 0;
-          if (PolycarpEdgeProximity::segments_2D_close(p[i],p[mi],segstart,segend,BUFF)) return true;
+          if (PolycarpEdgeProximity::segments_2D_close(p.at(i),p.at(mi),segstart,segend,BUFF)) return true;
         }
         return false;
     }

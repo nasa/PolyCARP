@@ -24,6 +24,10 @@ namespace larcfm {
 	    else return xu;
 	}
 
+	// The result is exact only if ap, b, c and D are exact and the arithmetic is exact.
+	// In floating point, the rounding error of the test grows with ap, b and c. If they
+	// are large compared with D, the error can be larger than D, and the result can be
+	// wrong. For this reason, PolycarpEdgeProximity near_edge does not call this function.
 	bool PolycarpQuadMinmax::quad_min_le_D_int(double ap,double b,double c,double xl,double xu,double D) {
 	    if (xl>xu) return false;
 	    else if (2*ap*xl<=-b && -b<=2*ap*xu) return (b*b-4*ap*(c-D)>0);

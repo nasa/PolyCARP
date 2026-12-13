@@ -38,17 +38,39 @@ IntervalSet::IntervalSet(const IntervalSet& l) {//: error("IntervalSet") {
 }
 
 IntervalSet::IntervalSet(const std::vector<Interval>& v) {//: error("IntervalSet") {
-	length = v.size();
-	memcpy(r,&v[0],sizeof(Interval)*length);
+	if (v.size() > (std::vector<Interval>::size_type) max_intervals) {
+		std::cout << "ERROR: IntervalSet is full, fixing this requires a recompile" << endl;
+		exit(1);
+	}
+	length = (int) v.size();
+	for (int i = 0; i < length; i++) {
+		r[i] = v[i];
+	}
 }
 
 std::vector<Interval> IntervalSet::toVector() const {
 	std::vector<Interval> v = std::vector<Interval>();
 	v.reserve(length);
 	for (int i = 0; i < length; i++) {
-		v.push_back(v[i]);
+		v.push_back(r[i]);
 	}
 	return v;
+}
+
+bool IntervalSet::operator==(const IntervalSet& s) const {
+	if (length != s.length) {
+		return false;
+	}
+	for (int i = 0; i < length; i++) {
+		if (!(r[i] == s.r[i])) {
+			return false;
+		}
+	}
+	return true;
+}
+
+bool IntervalSet::operator!=(const IntervalSet& s) const {
+	return !(*this == s);
 }
 
 void IntervalSet::clear() {

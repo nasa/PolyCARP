@@ -64,10 +64,6 @@ Position::Position(const Vect3& v) : ll(LatLonAlt::mk(v.y, v.x, v.z)) , s3(v.x, 
 	latlon = false;
 }
 
-Position::Position(const Position& p) : ll(LatLonAlt::mk(p.lat(), p.lon(), p.alt())) , s3(p.x(), p.y(), p.z()) {
-	latlon = p.latlon;
-}
-
 
 Position Position::makeLatLonAlt(double lat, double lon, double alt) {
 	return Position(LatLonAlt::make(lat,lon,alt));
@@ -82,7 +78,7 @@ Position Position::makeLatLonAlt(double lat, std::string lat_unit, double lon, s
 }
 
 Position Position::makeXYZ(double x, double y, double z) {
-	return Position(Units::from("nm", x), Units::from("nm", y), Units::from("ft",z));
+	return Position(Units::from("NM", x), Units::from("NM", y), Units::from("ft",z));
 }
 
 
@@ -186,11 +182,11 @@ double Position::altitude() const {
 }
 
 double Position::xCoordinate() const {
-	return Units::to("nm", s3.x);
+	return Units::to("NM", s3.x);
 }
 
 double Position::yCoordinate() const {
-	return Units::to("nm", s3.y);
+	return Units::to("NM", s3.y);
 }
 
 double Position::zCoordinate() const {

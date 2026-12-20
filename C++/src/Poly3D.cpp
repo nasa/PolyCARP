@@ -67,11 +67,11 @@ namespace larcfm {
 	}
 
 	Vect3 Poly3D::centroid() const {
-		return Vect3(p2d.centroid(), (top-bottom)/2);
+		return Vect3(p2d.centroid(), (top+bottom)/2);
 	}
 
 	Vect3 Poly3D::averagePoint() const {
-		return Vect3(p2d.averagePoint(), (top-bottom)/2);
+		return Vect3(p2d.averagePoint(), (top+bottom)/2);
 	}
 
 //	// Overwriting all Vect3 functions that make Vect3s...

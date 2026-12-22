@@ -163,12 +163,16 @@ Point Point::parse(const std::string& s) {
 	while (fields.size() > 0 && equals(fields[0], "")) {
 		fields.erase(fields.begin());
 	}
+	// As in the Java version, a number field that Double.parseDouble refuses gives INVALID.
+	double a, b, c;
 	if (fields.size() == 3) {
-		return make(Util::parse_double(fields[0]),Util::parse_double(fields[1]),Util::parse_double(fields[2]));
+		if (Util::parse_double(fields[0], a) && Util::parse_double(fields[1], b) && Util::parse_double(fields[2], c)) {
+			return make(a, b, c);
+		}
 	} else if (fields.size() == 6) {
-		return make(Util::parse_double(fields[0]),Units::clean(fields[1]),
-				Util::parse_double(fields[2]),Units::clean(fields[3]),
-				Util::parse_double(fields[4]),Units::clean(fields[5]));
+		if (Util::parse_double(fields[0], a) && Util::parse_double(fields[2], b) && Util::parse_double(fields[4], c)) {
+			return make(a, Units::clean(fields[1]), b, Units::clean(fields[3]), c, Units::clean(fields[5]));
+		}
 	}
 	return mk(Vect3::INVALID());
 }

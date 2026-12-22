@@ -96,11 +96,11 @@ public class Poly3D { // extends Point {
 
 	public Vect3 centroid() {
 //		if (!centroidDefined) calcCentroid();
-		return new Vect3(p2d.centroid(), (top-bottom)/2);
+		return new Vect3(p2d.centroid(), (top+bottom)/2);
 	}
 
 	public Vect3 averagePoint() {
-		return new Vect3(p2d.averagePoint(), (top-bottom)/2);
+		return new Vect3(p2d.averagePoint(), (top+bottom)/2);
 	}
 	
 	public String toString() {

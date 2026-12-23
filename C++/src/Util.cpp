@@ -16,6 +16,8 @@
 #include "Constants.h"
 #include <cmath>
 #include <limits>
+#include <locale.h>
+#include <stdlib.h>
 #include <string.h>
 #include "format.h"
 #include "string_util.h"
@@ -439,15 +441,63 @@ double Util::turnDelta(double alpha, double beta, bool turnRight) {
  }
 #endif
 
-double Util::parse_double(const string& str) {
-	std::istringstream stream;
-	stream.str(str);
-	double d;
-	stream >> d;
-	if (stream.fail()) {
-		return 0.0;
+// Advance i over the digits of s (hexadecimal digits if hex is true). Return how many there are.
+static size_t skip_digits(const string& s, size_t& i, bool hex) {
+	const size_t start = i;
+	while (i < s.size() && ((s[i] >= '0' && s[i] <= '9') ||
+			(hex && ((s[i] >= 'a' && s[i] <= 'f') || (s[i] >= 'A' && s[i] <= 'F'))))) {
+		++i;
 	}
-	return d;
+	return i - start;
+}
+
+// This function accepts the same strings as Java's Double.parseDouble, and returns the same values.
+double Util::parse_double(const string& str) {
+	// Like Java's String.trim, remove all the characters up to the space character
+	size_t first = 0;
+	size_t last = str.size();
+	while (first < last && static_cast<unsigned char>(str[first]) <= ' ') ++first;
+	while (last > first && static_cast<unsigned char>(str[last-1]) <= ' ') --last;
+	string s = str.substr(first, last-first);
+
+	size_t i = 0;
+	const bool negative = !s.empty() && s[0] == '-';
+	if (negative || (!s.empty() && s[0] == '+')) ++i;
+	if (s.compare(i, string::npos, "NaN") == 0) {
+		return std::numeric_limits<double>::quiet_NaN();
+	}
+	if (s.compare(i, string::npos, "Infinity") == 0) {
+		return negative ? -std::numeric_limits<double>::infinity() : std::numeric_limits<double>::infinity();
+	}
+
+	const bool hex = i+1 < s.size() && s[i] == '0' && (s[i+1] == 'x' || s[i+1] == 'X');
+	if (hex) i += 2;
+	size_t digits = skip_digits(s, i, hex);
+	const size_t point = i;
+	const bool has_point = i < s.size() && s[i] == '.';
+	if (has_point) {
+		++i;
+		digits += skip_digits(s, i, hex);
+	}
+	if (digits == 0) return 0.0;
+	const bool has_exponent = i < s.size() && (hex ? (s[i] == 'p' || s[i] == 'P') : (s[i] == 'e' || s[i] == 'E'));
+	if (has_exponent) {
+		++i;
+		if (i < s.size() && (s[i] == '+' || s[i] == '-')) ++i;
+		if (skip_digits(s, i, false) == 0) return 0.0;
+	} else if (hex) {
+		return 0.0; // the exponent of a hexadecimal number is mandatory
+	}
+	const size_t end = i;
+	if (i < s.size() && (s[i] == 'd' || s[i] == 'D' || s[i] == 'f' || s[i] == 'F')) ++i; // type suffix
+	if (i != s.size()) return 0.0;
+
+	s.erase(end);
+	if (has_point) {
+		s.replace(point, 1, localeconv()->decimal_point); // strtod depends on the locale
+	}
+	// strtod returns an infinity on overflow, and a subnormal number or a signed zero on underflow
+	return strtod(s.c_str(), NULL);
 }
 
 /**

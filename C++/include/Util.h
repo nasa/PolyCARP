@@ -496,11 +496,9 @@ public:
 	 static bool is_boolean(const std::string& s);
 
 	  /**
-	   * Returns a double value which is a representation of the given string.  If the string does
-	   * not represent a number, an arbitrary value is returned.
-	   * In many cases, but not all, if the string is not a number then 0.0 is returned.  However,
-	   * on some platforms, "1abc" will return 1.  If one wants to know
-	   * the fact that the string is not a number, then use Util.is_double() method.
+	   * Returns a double value which is a representation of the given string.  The strings accepted and
+	   * the values returned are those of Java's Double.parseDouble, for example "1e400" returns infinity.
+	   * If the string does not represent a number, 0.0 is returned.
 	   */
 	static double parse_double(const std::string& str);
 

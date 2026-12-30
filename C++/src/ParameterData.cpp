@@ -19,6 +19,7 @@
 #include <vector>
 #include <stdexcept>
 #include <algorithm>
+#include <limits>
 
 namespace larcfm {
 
@@ -168,24 +169,50 @@ bool ParameterData::getBool(const std::string& key) const {
 	}
 }
 
+// Convert a double to an integer type as a Java cast does: NaN gives 0, a value out of range
+// gives the nearest limit, and any other value is rounded toward zero. A plain C++ cast of a
+// value that is out of range is undefined behavior.
+template <typename T>
+static T java_cast(double v) {
+	if (v != v) {
+		return 0;
+	}
+	if (v >= static_cast<double>(std::numeric_limits<T>::max())) {
+		return std::numeric_limits<T>::max();
+	}
+	if (v <= static_cast<double>(std::numeric_limits<T>::min())) {
+		return std::numeric_limits<T>::min();
+	}
+	return static_cast<T>(v);
+}
+
 int ParameterData::getInt(const std::string& key) const {
-	return (int) getValue(key);
+	return java_cast<int>(getValue(key));
 }
 
 long ParameterData::getLong(const std::string& key) const {
-	return (long) getValue(key);
+	return java_cast<long>(getValue(key));
+}
+
+// The characters that Java's String.trim removes: every character from '\0' to ' '.
+static std::string java_trim_chars() {
+	std::string chars;
+	for (int c = 0; c <= ' '; c++) {
+		chars += static_cast<char>(c);
+	}
+	return chars;
 }
 
 bool ParameterData::parse_parameter_string(const std::string& str) {
 	int loc = str.find('=');
 	if (loc > 0) {
 		std::string id(substring(str,0,loc));
-		trim(id);
+		trim(id, java_trim_chars());
 		if (id.length() == 0) {
 			return false;
 		}
 		std::string value(substring(str,loc+1));
-		trim(value);
+		trim(value, java_trim_chars());
 		return putParam(id, parse_parameter_value(value));
 	} else {
 		return false;
@@ -230,10 +257,11 @@ bool ParameterData::putParam(const std::string& ikey, const std::pair<bool, Para
 
 /** Doesn't do error checking, string should be "trimmed." this should always return a ParameterEntry */
 std::pair<bool, ParameterEntry> ParameterData::parse_parameter_value(const std::string& value) {
+	// As in the Java version: the largest double marks a value that Units::parse cannot read.
 	bool perform_conversion = true;
-	double dbl = Units::parse(value,-123456.78);
-	if (dbl == -123456.78) {
-		perform_conversion = true;
+	double dbl = Units::parse(value,std::numeric_limits<double>::max());
+	if (dbl == std::numeric_limits<double>::max()) {
+		perform_conversion = false;
 		dbl = 0.0;
 	}
 	std::string unit = Units::parseUnits(value);
@@ -258,7 +286,8 @@ bool ParameterData::set(const std::string& key, const char* value) {
 }
 
 bool ParameterData::set(const std::string& key, const std::string& value) {
-	return parse_parameter_string(key + " = " + value);
+	// As in the Java version: the key and the value are used as they are.
+	return putParam(key, parse_parameter_value(value));
 }
 
 bool ParameterData::setBool(const std::string& key, bool value) {
@@ -500,15 +529,6 @@ static std::vector<std::string> split_literal(const std::string& line, const std
 	return fields;
 }
 
-// The characters that Java's String.trim removes: every character from '\0' to ' '.
-static std::string java_trim_chars() {
-	std::string chars;
-	for (int c = 0; c <= ' '; c++) {
-		chars += static_cast<char>(c);
-	}
-	return chars;
-}
-
 bool ParameterData::parseParameterList(const std::string& separator,  std::string line) {
 	std::string sep = separator;
 	if (separator.length() < 1) {
@@ -736,26 +756,21 @@ bool ParameterData::equals(const ParameterData& pd) const {
 }
 
 std::vector<std::string> ParameterData::stringList(const std::string& instring) {
-	std::string s = instring;
-	larcfm::trim(s);
-	//fpln("q1 "+s);
-	std::vector<std::string> ss = larcfm::split_empty(s, Constants::separatorPattern);
-	//fpln("q2 "+list2str(ss,", "));
+	// As in the Java version: split, then trim each field as String.trim does.
+	std::vector<std::string> ss = larcfm::split_empty(instring, Constants::separatorPattern);
 	std::vector<std::string> list;
 	for (int i = 0; i < (int) ss.size(); i++) {
-		larcfm::trim(ss[i]);
+		larcfm::trim(ss[i], java_trim_chars());
 		list.push_back(ss[i]);
 	}
 	return list;
 }
 
 std::vector<int> ParameterData::intList(const std::string& instring) {
-	std::string s = instring;
-	larcfm::trim(s);
-	std::vector<std::string> ss = ParameterData::stringList(s);
+	std::vector<std::string> ss = ParameterData::stringList(instring);
 	std::vector<int> list;
 	for (int i = 0; i < (int) ss.size(); i++) {
-		list.push_back((int)Util::parse_double(ss[i]));
+		list.push_back(Util::parse_int(ss[i]));
 	}
 	return list;
 }
@@ -771,9 +786,7 @@ std::vector<double> ParameterData::doubleList(const std::string& instring) {
 }
 
 std::vector<bool> ParameterData::boolList(const std::string& instring) {
-	std::string s = instring;
-	larcfm::trim(s);
-	std::vector<std::string> ss = ParameterData::stringList(s);
+	std::vector<std::string> ss = ParameterData::stringList(instring);
 	std::vector<bool> list;
 	for (int i = 0; i < (int) ss.size(); i++) {
 		list.push_back(equalsIgnoreCase(ss[i], "true") || equalsIgnoreCase(ss[i], "T"));

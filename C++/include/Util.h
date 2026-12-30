@@ -488,6 +488,15 @@ public:
 
 	static bool is_double(const std::string& str);
 
+	/**
+	 * Returns an int value which is a representation of the given string, as Java's
+	 * Integer.parseInt gives it: an optional sign, then decimal digits, with a value in
+	 * the int range. If Integer.parseInt refuses the string, for example "1.5", "1e3" or
+	 * " 7", the function returns 0, as Java's Util.parse_int does. Only the ASCII digits
+	 * 0 to 9 are digits.
+	 */
+	static int parse_int(const std::string& str);
+
 	  /**
 	   * Returns true if the stored value for key is likely a boolean
 	   * @param s name
@@ -496,13 +505,18 @@ public:
 	 static bool is_boolean(const std::string& s);
 
 	  /**
-	   * Returns a double value which is a representation of the given string.  If the string does
-	   * not represent a number, an arbitrary value is returned.
-	   * In many cases, but not all, if the string is not a number then 0.0 is returned.  However,
-	   * on some platforms, "1abc" will return 1.  If one wants to know
-	   * the fact that the string is not a number, then use Util.is_double() method.
+	   * Returns a double value which is a representation of the given string.  The strings accepted and
+	   * the values returned are those of Java's Double.parseDouble, for example "1e400" returns infinity.
+	   * If the string does not represent a number, 0.0 is returned.
 	   */
 	static double parse_double(const std::string& str);
+
+	/**
+	 * Reads the string as Java's Double.parseDouble does. If Double.parseDouble reads the
+	 * string, the function puts the value in value and returns true. Otherwise the function
+	 * returns false and does not change value. Unlike is_double, it accepts "NaN".
+	 */
+	static bool parse_double(const std::string& str, double& value);
 
 	/** @param degMinSec  Lat/Lon String of the form "46:55:00"  or "-111:57:00"
       @return   numbers of degrees in decimal form

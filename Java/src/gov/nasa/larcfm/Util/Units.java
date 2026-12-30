@@ -801,6 +801,7 @@ public final class Units {
 			addUnit("deg/s", degree / second, "rad/s");
 			addUnit("hertzAngular", hertzAngular, "rad/s");
 			addSimilarUnit("degree/s", "deg/s");
+			addSimilarUnit("radian_per_second", "rad/s");
 		} catch (UnitException e) {
 			throw new Error(e.getMessage());
 		}
@@ -828,6 +829,7 @@ public final class Units {
 			addUnit("h", hour, "s");
 			addSimilarUnit("second", "s");
 			addSimilarUnit("minute", "min");
+			addSimilarUnit("minutes", "min");
 			addSimilarUnit("hour", "h");
 			addSimilarUnit("hr", "h");
 			addUnit("ms", 0.001, "s");
@@ -848,6 +850,7 @@ public final class Units {
 			addSimilarUnit("nm", "NM");  // "nm" is accepted as nautical miles (in SI, nm means nanometers)
 			addSimilarUnit("nmi", "NM");
 			addUnit("mi", mi, "m");
+			addSimilarUnit("millimeter", "mm");
 			addSimilarUnit("metre", "m");
 			addSimilarUnit("meter", "m");
 			addSimilarUnit("foot", "ft");
@@ -907,6 +910,7 @@ public final class Units {
 		try {
 			addUnit("m/s", meter_per_second);
 			addSimilarUnit("meter_per_second", "m/s");
+			addSimilarUnit("mps", "m/s");
 			addSimilarUnit("metre_per_second", "m/s");
 			addUnit("km/h", kilometer_per_hour, "m/s");
 			addSimilarUnit("kph", "km/h");
@@ -923,6 +927,8 @@ public final class Units {
 			addUnit("mph", mph, "m/s");
 			addUnit("ft/min", fpm, "m/s");
 			addSimilarUnit("fpm", "ft/min");
+			addSimilarUnit("foot/min", "ft/min");
+			addSimilarUnit("feet/min", "ft/min");
 			addSimilarUnit("foot_per_minute", "ft/min");
 			addSimilarUnit("feet_per_minute", "ft/min");
 		} catch (UnitException e) {
@@ -933,6 +939,8 @@ public final class Units {
 			addUnit("m/s^2", meter_per_second2);
 			addUnit("ft/s^2", foot / (second * second), "m/s^2");
 			addUnit("G", G, "m/s^2");
+			addSimilarUnit("meter_per_second2", "m/s^2");
+			addSimilarUnit("foot_per_second2", "ft/s^2");
 		} catch (UnitException e) {
 			throw new Error(e.getMessage());
 		}
@@ -979,6 +987,7 @@ public final class Units {
 			addUnit("J", J);
 			addSimilarUnit("joule", "J");
 			addUnit("ft-lbf", foot * pound_force, "J");
+			addSimilarUnit("foot_pound_force", "ft-lbf");
 		} catch (UnitException e) {
 			throw new Error(e.getMessage());
 		}

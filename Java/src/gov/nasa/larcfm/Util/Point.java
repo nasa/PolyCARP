@@ -278,7 +278,7 @@ public final class Point extends Vect3 implements OutputList {
 	 */
 	public static Point parse(String str) {
 		String[] fields = str.split(Constants.wsPatternParens);
-		if (fields[0].equals("")) {
+		if (fields.length > 0 && fields[0].equals("")) {
 			fields = Arrays.copyOfRange(fields,1,fields.length);
 		}
 		try {

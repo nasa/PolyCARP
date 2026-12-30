@@ -16,15 +16,12 @@
 #include "Constants.h"
 #include <cmath>
 #include <limits>
+#include <locale.h>
+#include <stdlib.h>
 #include <string.h>
 #include "format.h"
 #include "string_util.h"
 #include <stdexcept>
-#if defined(_MSC_VER)
-#include <regex>
-#else
-#include <regex.h>
-#endif
 //#include <dirent.h>
 
 
@@ -411,43 +408,119 @@ double Util::turnDelta(double alpha, double beta, bool turnRight) {
  }
 
 
-#if defined(_MSC_VER)
- bool Util::is_double(const string& str) {
-	 std::string sb(str);
-	 trim(sb," \t");
-	 std::regex numre("^-?[0-9]*(\\.[0-9]*)?$");
-	 return std::regex_match(sb, numre);
- }
 
-#else
- bool Util::is_double(const string& str) {
-
-	 string sb(str);
-	 regex_t regex;
-	 int reti;
-
-	 trim(sb," \t");
-
-	 reti = regcomp(&regex, "^-?[0-9]*(\\.[0-9]*)?$", REG_EXTENDED);
-	 if (reti != 0) {
-		 fdln("Could not compile regex\n");
-	 }
-
-	 /* Execute regular expression */
-	 reti = regexec(&regex, sb.c_str(), 0, NULL, 0);
-	 return !reti;
- }
-#endif
-
-double Util::parse_double(const string& str) {
-	std::istringstream stream;
-	stream.str(str);
-	double d;
-	stream >> d;
-	if (stream.fail()) {
-		return 0.0;
+int Util::parse_int(const string& str) {
+	// As Java's Integer.parseInt: accumulate the value as a negative number, which
+	// covers the int range without overflow.
+	size_t n = str.size();
+	if (n == 0) return 0;
+	size_t i = 0;
+	bool negative = false;
+	int limit = -std::numeric_limits<int>::max();
+	if (str[0] == '-' || str[0] == '+') {
+		if (str[0] == '-') {
+			negative = true;
+			limit = std::numeric_limits<int>::min();
+		}
+		i = 1;
+		if (n == 1) return 0;
 	}
-	return d;
+	int multmin = limit / 10;
+	int result = 0;
+	for (; i < n; i++) {
+		char c = str[i];
+		if (c < '0' || c > '9') return 0;
+		int digit = c - '0';
+		if (result < multmin) return 0;
+		result *= 10;
+		if (result < limit + digit) return 0;
+		result -= digit;
+	}
+	return negative ? result : -result;
+}
+
+// Advance i over the digits of s (hexadecimal digits if hex is true). Return how many there are.
+static size_t skip_digits(const string& s, size_t& i, bool hex) {
+	const size_t start = i;
+	while (i < s.size() && ((s[i] >= '0' && s[i] <= '9') ||
+			(hex && ((s[i] >= 'a' && s[i] <= 'f') || (s[i] >= 'A' && s[i] <= 'F'))))) {
+		++i;
+	}
+	return i - start;
+}
+
+// Reads str as Java's Double.parseDouble does. Returns false for a string that Double.parseDouble refuses
+// with a NumberFormatException. Otherwise, returns true and sets value.
+static bool java_double(const string& str, double& value) {
+	// Like Java's String.trim, remove all the characters up to the space character
+	size_t first = 0;
+	size_t last = str.size();
+	while (first < last && static_cast<unsigned char>(str[first]) <= ' ') ++first;
+	while (last > first && static_cast<unsigned char>(str[last-1]) <= ' ') --last;
+	string s = str.substr(first, last-first);
+
+	size_t i = 0;
+	const bool negative = !s.empty() && s[0] == '-';
+	if (negative || (!s.empty() && s[0] == '+')) ++i;
+	if (s.compare(i, string::npos, "NaN") == 0) {
+		value = std::numeric_limits<double>::quiet_NaN();
+		return true;
+	}
+	if (s.compare(i, string::npos, "Infinity") == 0) {
+		value = negative ? -std::numeric_limits<double>::infinity() : std::numeric_limits<double>::infinity();
+		return true;
+	}
+
+	const bool hex = i+1 < s.size() && s[i] == '0' && (s[i+1] == 'x' || s[i+1] == 'X');
+	if (hex) i += 2;
+	size_t digits = skip_digits(s, i, hex);
+	const size_t point = i;
+	const bool has_point = i < s.size() && s[i] == '.';
+	if (has_point) {
+		++i;
+		digits += skip_digits(s, i, hex);
+	}
+	if (digits == 0) return false;
+	const bool has_exponent = i < s.size() && (hex ? (s[i] == 'p' || s[i] == 'P') : (s[i] == 'e' || s[i] == 'E'));
+	if (has_exponent) {
+		++i;
+		if (i < s.size() && (s[i] == '+' || s[i] == '-')) ++i;
+		if (skip_digits(s, i, false) == 0) return false;
+	} else if (hex) {
+		return false; // the exponent of a hexadecimal number is mandatory
+	}
+	const size_t end = i;
+	if (i < s.size() && (s[i] == 'd' || s[i] == 'D' || s[i] == 'f' || s[i] == 'F')) ++i; // type suffix
+	if (i != s.size()) return false;
+
+	s.erase(end);
+	if (has_point) {
+		s.replace(point, 1, localeconv()->decimal_point); // strtod depends on the locale
+	}
+	// strtod returns an infinity on overflow, and a subnormal number or a signed zero on underflow
+	value = strtod(s.c_str(), NULL);
+	return true;
+}
+
+// This function accepts the same strings as Java's Double.parseDouble, and returns the same values.
+double Util::parse_double(const string& str) {
+	double d;
+	return java_double(str, d) ? d : 0.0;
+}
+
+bool Util::is_double(const string& str) {
+	// As the Java version: Double.parseDouble reads the string, and the value is not NaN.
+	double d;
+	return java_double(str, d) && !std::isnan(d);
+}
+
+bool Util::parse_double(const string& str, double& value) {
+	double d;
+	if (java_double(str, d)) {
+		value = d;
+		return true;
+	}
+	return false;
 }
 
 /**
